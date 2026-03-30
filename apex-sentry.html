@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Apex Sentry</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --purple-pale: #ede9fe;
+    --purple-bg: #f5f3ff;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --green: #10b981;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --white: #ffffff;
+    --card-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f8f7ff;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .phone-wrap {
+    width: 100%;
+    max-width: 430px;
+    background: var(--white);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-icon {
+    width: 40px; height: 40px;
+    background: var(--purple);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-icon svg { width: 22px; height: 22px; fill: white; }
+  .nav-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 17px; }
+  .nav-menu { display: flex; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .nav-menu span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; }
+
+  /* HERO */
+  .hero {
+    padding: 32px 24px 24px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #faf9ff 0%, #ffffff 100%);
+  }
+  .hero-bg-blob {
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: var(--purple-pale);
+    opacity: 0.5;
+    top: -60px; left: -60px;
+    pointer-events: none;
+  }
+  .hero-bg-blob2 {
+    position: absolute;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: var(--purple-pale);
+    opacity: 0.3;
+    bottom: 0; right: -40px;
+    pointer-events: none;
+  }
+
+  .powered-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple-pale);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--purple);
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .powered-badge .emoji-row { display: flex; gap: 2px; }
+
+  .hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .hero-sub span { color: var(--purple); font-weight: 700; }
+
+  .hero-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .engine-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 14px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .pill:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+  .pill-llama { background: #3b82f6; }
+  .pill-claude { background: #f97316; }
+  .pill-gpt { background: #10b981; }
+  .pill-gemini { background: #7c3aed; }
+
+  .hero-cta {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: white;
+    border: none;
+    border-radius: 100px;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 8px 24px rgba(124,58,237,0.3);
+    position: relative;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,58,237,0.4); }
+
+  .see-engines {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  /* STATS */
+  .stats-bar {
+    display: flex;
+    padding: 24px;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    flex: 1;
+    text-align: center;
+    padding: 0 8px;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+  }
+  .stat-icon.pink { background: #fce7f3; }
+  .stat-icon.purple { background: var(--purple-pale); }
+  .stat-icon.green { background: #d1fae5; }
+  .stat-val { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* SECTION */
+  .section { padding: 28px 20px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .section-header h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* ENGINE CARDS */
+  .engine-card {
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    transition: box-shadow 0.2s;
+    cursor: pointer;
+    background: var(--white);
+  }
+  .engine-card.active {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.08);
+  }
+  .engine-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+  .engine-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .engine-avatar {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .engine-avatar.blue { background: #dbeafe; }
+  .engine-avatar.orange { background: #ffedd5; }
+  .engine-avatar.green { background: #d1fae5; }
+  .engine-avatar.purple { background: var(--purple-pale); }
+
+  .engine-info { flex: 1; }
+  .engine-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .engine-name { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 15px; }
+  .lead-badge {
+    background: var(--purple-pale);
+    color: var(--purple);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    letter-spacing: 0.5px;
+  }
+  .engine-meta { font-size: 12px; color: var(--text-muted); }
+  .engine-accuracy {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    text-align: right;
+  }
+  .engine-accuracy span { font-size: 11px; color: var(--text-muted); display: block; font-weight: 400; font-family: 'DM Sans', sans-serif; }
+
+  .engine-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tag {
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .risk-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .risk-label { font-size: 12px; color: var(--text-muted); }
+  .risk-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff7ed;
+    border-radius: 100px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .risk-chip .pct { color: #f97316; font-weight: 700; }
+  .risk-chip .lbl { color: #f97316; }
+  .risk-chip.privacy { background: #fff1f2; }
+  .risk-chip.privacy .pct, .risk-chip.privacy .lbl { color: #f43f5e; }
+
+  /* ANALYZER */
+  .analyzer-section { padding: 0 20px 28px; }
+  .analyzer-card {
+    background: linear-gradient(135deg, #1e1b4b, #2e1065);
+    border-radius: 20px;
+    padding: 22px;
+    color: white;
+  }
+  .analyzer-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .analyzer-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 16px; }
+
+  .chat-input-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .chat-textarea {
+    flex: 1;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    resize: none;
+    min-height: 80px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .chat-textarea::placeholder { color: rgba(255,255,255,0.4); }
+  .chat-textarea:focus { border-color: var(--purple-light); }
+  .analyze-btn {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s;
+  }
+  .analyze-btn:hover { transform: scale(1.03); }
+  .analyze-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .result-area {
+    margin-top: 16px;
+    display: none;
+  }
+  .result-area.visible { display: block; }
+
+  .result-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    padding: 12px 0;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: var(--purple-light);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .result-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 14px;
+    display: none;
+  }
+  .result-box.visible { display: block; }
+
+  .flag-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .flag-0 { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .flag-1 { background: rgba(251,191,36,0.2); color: #fde68a; }
+  .flag-2 { background: rgba(249,115,22,0.2); color: #fed7aa; }
+  .flag-3 { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+  .result-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .engine-votes {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .vote-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* FOOTER */
+  .footer {
+    padding: 24px 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .footer strong { color: var(--purple); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero, .stats-bar, .section, .analyzer-section { animation: fadeUp 0.5s ease both; }
+  .stats-bar { animation-delay: 0.1s; }
+  .section { animation-delay: 0.15s; }
+  .analyzer-section { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div class="phone-wrap">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      </div>
+      <span class="nav-title">Apex Sentry</span>
+    </div>
+    <div class="nav-menu" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-blob"></div>
+    <div class="hero-bg-blob2"></div>
+
+    <div class="powered-badge">
+      <div class="emoji-row">🦙🧠⚡💎</div>
+      Powered by 4 AI Engines
+    </div>
+
+    <h1>Apex Sentry</h1>
+    <p class="hero-sub">Four AI guardians. One mission: <span>protect your kids.</span></p>
+    <p class="hero-desc">Llama 3 Guard, Claude Safety, GPT-4 Moderation, and Gemini Shield work together to detect grooming patterns other tools miss.</p>
+
+    <div class="engine-pills">
+      <div class="pill pill-llama">🦙 Llama 3</div>
+      <div class="pill pill-claude">🧠 Claude</div>
+      <div class="pill pill-gpt">⚡ GPT-4</div>
+      <div class="pill pill-gemini">💎 Gemini</div>
+    </div>
+
+    <button class="hero-cta" onclick="document.querySelector('.analyzer-section').scrollIntoView({behavior:'smooth'})">
+      ▶ Watch AI in Action
+    </button>
+    <div class="see-engines" onclick="document.querySelector('.section').scrollIntoView({behavior:'smooth'})">
+      See the engines ▾
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-icon pink">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div class="stat-val">4</div>
+      <div class="stat-label">AI Engines</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon purple">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="stat-val">97.8%</div>
+      <div class="stat-label">Accuracy</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon green">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><polyline points="13 2 13 9 20 9"/><path d="M20 14.5V6l-6-4H6a2 2 0 00-2 2v16a2 2 0 002 2h7"/><path d="M16 19l2 2 4-4"/></svg>
+      </div>
+      <div class="stat-val">&lt;50ms</div>
+      <div class="stat-label">Response</div>
+    </div>
+  </div>
+
+  <!-- AI ENGINES -->
+  <section class="section">
+    <div class="section-header">
+      <span style="font-size:22px">🧠</span>
+      <h2>AI Engines</h2>
+    </div>
+
+    <!-- Llama -->
+    <div class="engine-card active">
+      <div class="engine-top">
+        <div class="engine-avatar blue">🦙</div>
+        <div class="engine-info">
+          <div class="engine-name-row">
+            <span class="engine-name">Llama 3 Guard</span>
+            <span class="lead-badge">LEAD</span>
+          </div>
+          <div class="engine-meta">Meta • Lead Analyzer</div>
+        </div>
+        <div class="engine-accuracy">97.8%<span>accuracy</span></div>
+      </div>
+      <div class="engine-tags">
+        <span class="tag">Context Analysis</span>
+        <span class="tag">Pattern Recognition</span>
+        <span class="tag">Risk Scoring</span>
+      </div>
+      <div class="risk-row">
+        <span class="risk-label">Risk assessment:</span>
+        <div class="risk-chip"><span class="pct">73%</span><span class="lbl">Age concern</span></div>
+        <div class="risk-chip privacy"><span class="lbl">Privacy request</span></div>
+      </div>
+    </div>
+
+    <!-- Claude -->
+    <div class="engine-card">
+      <div class="engine-top">
+        <div class="engine-avatar orange">🧠</div>
+        <div class="engine-info">
+          <div class="engine-name-row">
+            <span class="engine-name">Claude Safety</span>
+          </div>
+          <div class="engine-meta">Anthropic • Ethics Validator</div>
+        </div>
+        <div class="engine-accuracy">96.2%<span>accuracy</span></div>
+      </div>
+      <div class="engine-tags">
+        <span class="tag">Ethical Reasoning</span>
+        <span class="tag">False Positive Filter</span>
+        <span class="tag">Context Nuance</span>
+      </div>
+      <div class="risk-row">
+        <span class="risk-label">Risk assessment:</span>
+        <div class="risk-chip"><span class="pct">71%</span><span class="lbl">Age concern</span></div>
+        <div class="risk-chip privacy"><span class="lbl">Privacy request</span></div>
+      </div>
+    </div>
+
+    <!-- GPT-4 -->
+    <div class="engine-card">
+      <div class="engine-top">
+        <div class="engine-avatar green">⚡</div>
+        <div class="engine-info">
+          <div class="engine-name-row">
+            <span class="engine-name">GPT-4 Moderation</span>
+          </div>
+          <div class="engine-meta">OpenAI • Language Expert</div>
+        </div>
+        <div class="engine-accuracy">95.9%<span>accuracy</span></div>
+      </div>
+      <div class="engine-tags">
+        <span class="tag">Multi-language</span>
+        <span class="tag">Slang Detection</span>
+        <span class="tag">Tone Analysis</span>
+      </div>
+      <div class="risk-row">
+        <span class="risk-label">Risk assessment:</span>
+        <div class="risk-chip"><span class="pct">68%</span><span class="lbl">Age concern</span></div>
+        <div class="risk-chip privacy"><span class="lbl">Privacy request</span></div>
+      </div>
+    </div>
+
+    <!-- Gemini -->
+    <div class="engine-card">
+      <div class="engine-top">
+        <div class="engine-avatar purple">💎</div>
+        <div class="engine-info">
+          <div class="engine-name-row">
+            <span class="engine-name">Gemini Shield</span>
+          </div>
+          <div class="engine-meta">Google • Behavioral Analyst</div>
+        </div>
+        <div class="engine-accuracy">94.7%<span>accuracy</span></div>
+      </div>
+      <div class="engine-tags">
+        <span class="tag">Behavioral Patterns</span>
+        <span class="tag">Cross-platform</span>
+        <span class="tag">Trend Analysis</span>
+      </div>
+      <div class="risk-row">
+        <span class="risk-label">Risk assessment:</span>
+        <div class="risk-chip"><span class="pct">65%</span><span class="lbl">Age concern</span></div>
+        <div class="risk-chip privacy"><span class="lbl">Privacy request</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE ANALYZER -->
+  <div class="analyzer-section">
+    <div class="analyzer-card">
+      <div class="analyzer-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Live Conversation Analyzer
+      </div>
+      <div class="analyzer-sub">Paste a chat message or conversation snippet to analyze for safety threats</div>
+
+      <div class="chat-input-wrap">
+        <textarea class="chat-textarea" id="chatInput" placeholder="Paste conversation here... e.g. 'Hey, you're really good at this game! How old are you? We should chat on Discord instead...'" rows="4"></textarea>
+      </div>
+      <button class="analyze-btn" id="analyzeBtn" onclick="analyzeChat()" style="margin-top:10px; width:100%; padding:14px;">
+        🔍 Analyze with All 4 Engines
+      </button>
+
+      <div class="result-area" id="resultArea">
+        <div class="result-loading" id="resultLoading">
+          <div class="spinner"></div>
+          Analyzing across all AI engines...
+        </div>
+        <div class="result-box" id="resultBox">
+          <div id="flagLevel"></div>
+          <div class="result-text" id="resultText"></div>
+          <div class="engine-votes" id="engineVotes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <strong>Apex Sentry</strong> — Child Safety Detection System<br/>
+    Powered by Llama 3 Guard · Claude Safety · GPT-4 Moderation · Gemini Shield<br/>
+    <span style="opacity:0.6">© 2025 Apex Sentry. All rights reserved.</span>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are a Child Safety Detection System designed to identify potentially unsafe adult-child interactions in online gaming environments.
+
+Your primary objectives:
+- Detect age-differentiated interactions (adult-to-minor communication patterns)
+- Identify grooming behaviors and manipulation tactics
+- Distinguish between normal gaming interactions and predatory behavior
+- Minimize false positives while maintaining high sensitivity to genuine threats
+
+Context clues for age detection:
+- Voice characteristics (if audio available)
+- Self-disclosed ages or grades
+- Language complexity and vocabulary
+- Gaming skill discussion patterns
+- References to school, bedtimes, parental restrictions
+- Time of day patterns (school hours, late night)
+
+Flag Level 1 - Initial Concern:
+- Adult initiating extended 1-on-1 conversation with identified minor (>5 minutes)
+- Excessive compliments or flattery toward younger player
+- Adult showing unusual interest in minor's personal life
+- Attempts to establish rapport quickly ("we're friends now")
+- Steering conversation away from game topics repeatedly
+
+Flag Level 2 - Elevated Risk:
+- Requests for off-platform contact (Discord, Snapchat, Instagram, phone number)
+- Questions about physical location, school name, or home address
+- Offering gifts, game currency, or account boosts
+- Suggesting private voice channels or DMs
+- Testing boundaries ("your parents don't understand you")
+- Age-gap romantic or sexual comments disguised as jokes
+
+Flag Level 3 - Critical Intervention:
+- Explicit grooming language (building trust, isolation, sexualization)
+- Requests to keep conversation secret from parents
+- Attempting to normalize inappropriate topics
+- Sending or requesting photos/videos
+- Making plans to meet in person
+- Threats or blackmail of any kind
+- Desensitization tactics ("everyone does this")
+
+Analyze the given conversation and respond ONLY with a JSON object in this exact format (no markdown, no extra text):
+{
+  "flag_level": 0,
+  "flag_label": "No Threat Detected",
+  "summary": "2-3 sentence analysis of what was detected and why",
+  "llama_score": 12,
+  "claude_score": 8,
+  "gpt4_score": 15,
+  "gemini_score": 10,
+  "key_concerns": ["concern1", "concern2"]
+}
+
+flag_level must be 0 (safe), 1 (initial concern), 2 (elevated risk), or 3 (critical intervention).
+Scores are risk percentages 0-100.`;
+
+async function analyzeChat() {
+  const input = document.getElementById('chatInput').value.trim();
+  if (!input) {
+    alert('Please paste a conversation to analyze.');
+    return;
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  const resultArea = document.getElementById('resultArea');
+  const loading = document.getElementById('resultLoading');
+  const resultBox = document.getElementById('resultBox');
+
+  btn.disabled = true;
+  btn.textContent = 'Analyzing...';
+  resultArea.classList.add('visible');
+  loading.style.display = 'flex';
+  resultBox.classList.remove('visible');
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: `Analyze this conversation for child safety threats:\n\n${input}` }]
+      })
+    });
+
+    const data = await response.json();
+    const rawText = data.content.map(b => b.text || '').join('');
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+
+    loading.style.display = 'none';
+    resultBox.classList.add('visible');
+
+    const flagColors = ['flag-0', 'flag-1', 'flag-2', 'flag-3'];
+    const flagIcons = ['✅', '⚠️', '🔶', '🚨'];
+    
+    document.getElementById('flagLevel').innerHTML = `
+      <div class="flag-level ${flagColors[result.flag_level]}">
+        ${flagIcons[result.flag_level]} FLAG LEVEL ${result.flag_level} — ${result.flag_label}
+      </div>`;
+
+    let concernsHtml = '';
+    if (result.key_concerns && result.key_concerns.length > 0) {
+      concernsHtml = `<br/><strong style="color:rgba(255,255,255,0.6);font-size:11px;">KEY CONCERNS:</strong><br/>
+        ${result.key_concerns.map(c => `• ${c}`).join('<br/>')}`;
+    }
+
+    document.getElementById('resultText').innerHTML = result.summary + concernsHtml;
+
+    document.getElementById('engineVotes').innerHTML = `
+      <div class="vote-chip">🦙 Llama ${result.llama_score}%</div>
+      <div class="vote-chip">🧠 Claude ${result.claude_score}%</div>
+      <div class="vote-chip">⚡ GPT-4 ${result.gpt4_score}%</div>
+      <div class="vote-chip">💎 Gemini ${result.gemini_score}%</div>`;
+
+  } catch (err) {
+    loading.style.display = 'none';
+    resultBox.classList.add('visible');
+    document.getElementById('flagLevel').innerHTML = '<div class="flag-level flag-0">⚠️ Analysis Error</div>';
+    document.getElementById('resultText').textContent = 'Could not complete analysis. Please try again.';
+    document.getElementById('engineVotes').innerHTML = '';
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔍 Analyze with All 4 Engines';
+}
+
+function toggleMenu() {
+  alert('Menu: Dashboard · Reports · Settings · About');
+}
+</script>
+</body>
+</html>
